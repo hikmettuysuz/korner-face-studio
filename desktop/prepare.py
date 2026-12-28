@@ -50,6 +50,7 @@ def fetch(url, dest, limit):
 
 
 def extract(repo, commit, dest, allowed, budget):
+    dest.parent.mkdir(parents=True, exist_ok=True)
     archive = dest.parent / (commit + ".zip")
     fetch(f"https://codeload.github.com/{repo}/zip/{commit}", archive, 250_000_000)
     with zipfile.ZipFile(archive) as z:

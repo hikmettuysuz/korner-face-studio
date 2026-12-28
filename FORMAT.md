@@ -40,7 +40,7 @@ Eye fields are UV center X, Y, half width and half height multiplied by 10,000. 
 
 Use version byte 3 and the version 2 header, eye bounds, geometry and RGB resolution. Keep the eyebrows in the texture and omit the painted scalp. Approximate the skin underneath facial hair. Append three sRGB bytes for the beard and 512 × 384 unsigned bytes of beard opacity (0–255, top row first, same UVs as the head), then compute the 32-byte SHA-256 over all preceding bytes. Exact sizes are 2,679,623 or 9,757,511 bytes. A reader must reject any mismatch between version, resolution and size. An older reader should reject these files.
 
-Haircuts are local assets. The game can change the hair and replace the beard mask independently without reprocessing the video. Some visible stubble or shadows may remain in the base texture.
+Version 0.3.1 writes 0 at offset 7 and [0, 0, 0, 88] at offsets 12–15. These are compatibility placeholders. The game validates the old fields but ignores them for rendering and uses the character’s current hair and color for all file versions. The beard mask can be replaced independently. Some visible stubble or shadows may remain in the base texture.
 
 ## Local settings
 

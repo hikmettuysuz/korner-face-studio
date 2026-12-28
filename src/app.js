@@ -127,15 +127,14 @@ async function scan(file, mirror, high) {
     for (const v of views) {
       await frame(v.time)
       v.data = ctx.getImageData(0, 0, W, H).data
-      if (Math.abs(v.p[0]) < 0.76) {
-        const result = segmenter.segment(canvas)
-        try {
-          const mask = result.categoryMask
-          if (mask.width !== W || mask.height !== H) throw Error('Saç ölçüsü okunamadı.')
-          v.mask = mask.getAsUint8Array().slice()
-        } finally {
-          result.close()
-        }
+      // Profile views also contribute to the temples in the exported texture.
+      const result = segmenter.segment(canvas)
+      try {
+        const mask = result.categoryMask
+        if (mask.width !== W || mask.height !== H) throw Error('Saç ölçüsü okunamadı.')
+        v.mask = mask.getAsUint8Array().slice()
+      } finally {
+        result.close()
       }
     }
     const shape = await identity(template, views, await unpack('identity'), high, async (ratio) => {

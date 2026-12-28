@@ -11,9 +11,9 @@ Telefonla çektiğin tek bir videodan, kendi bilgisayarında döndürülebilir b
 3. Özel görüntüleri buluta göndermek istemiyorsan çekimden önce telefondaki otomatik yedekleme ayarlarını kontrol et. Dosyayı kabloyla bilgisayara, eşitlenmeyen bir klasöre aktar.
 4. **Video seç** ile yerel dosyayı aç. Oynatılan videoda sağ elin ekranın sağındaysa çevirme kutusunu işaretle. Yalnız kendi yetişkin yüzünle kullan.
 5. **Standart** veya **Yüksek kalite** seç. Formayla önizlemeyi döndür, saç modelini, saç ve sakal renklerini, kaş ve sakal vurgusunu kontrol et. **Ayarları kaydet** ile bu seçimleri sakla. Başka bir önizlemede **Ayarları aç** ile tekrar kullan. Bu küçük dosya yüz veya video içermez. Sonucu beğenirsen **Onayla ve .kface kaydet** düğmesine bas. Bu dosya yüzünü tanınabilir şekilde içerir. Paylaşma.
-6. Destekleyen Korner sürümünde **Karakter → Yüz → Yüz dosyası seç**. Görünüm yalnız o cihazda, o oturumda kullanılır. **Oyun saçını kullan** ve **Oyun sakalını kullan** ile ayrı ayrı oyundaki seçimlerine geçebilirsin. **Yerel yüzü kaldır** ile geri dön. İndirilen dosya otomatik silinmez.
+6. Destekleyen Korner sürümünde **Karakter → Yüz → Yüz dosyası seç**. Görünüm yalnız o cihazda, o oturumda kullanılır. Oyunda her zaman karakterinin saçı ve rengi kullanılır. Bunları **Karakter → Saç** bölümünde değiştir. **Oyun sakalını kullan** ile dosyadaki sakaldan oyun sakalına geçebilirsin. **Yerel yüzü kaldır** ile geri dön. İndirilen dosya otomatik silinmez.
 
-ZIP SHA-256 `d3dda72fb78aa95a07381e0bc00fe1c944e76c56be324041e6538d794a1bbdd8`
+ZIP SHA-256 `263a2e406d6134dd2a705708c510830182a041f2f12e63942d3c0cabc88eadb4`
 
 ## Kalite seçimi
 
@@ -29,8 +29,8 @@ Bu süreler cihaz garantisi değildir. Hazır olduğunda beklemeden sonucu göst
 - Windows ve macOS için tek tarayıcı uygulaması. macOS Apple Silicon üzerinde Chrome'da test edildi. Windows’ta gerçek videoyla baştan sona kullanım ve Edge doğrulaması bekliyor. WebGL 2, WebAssembly ve yerel video kod çözücüsü gerekli. Safari ve telefon tarayıcısı test edilmedi.
 - H.264 MP4 önerilir. MOV, M4V, WebM ve HEVC desteği tarayıcıya bağlı. 12–55 saniye, en fazla 500 MiB ve 4096 × 2304 piksel veya dikey eşdeğeri.
 - Seçilen moda bağlı olarak 60 veya 144 kare örneklenir. Birden çok yüz görülürse, yeterli ön ve yan açı bulunamazsa veya kamera çözümü tutmazsa işlem durur. Örnekler kayıt boyunca kimliği, yaşı, izni ya da canlılığı kanıtlamaz.
-- Başın arka tarafı genel bir şablondur. Saç çizgisi ve rengi birkaç açıdan tahmin edilir. Saçsız veya dört hazır kesimden birini seçebilirsin. Stüdyodaki temsili saç ve forma oyunla birebir aynı görünmez. Göz hareketi doku üzerinde küçük bir görsel efekttir. Mimik kaydı yoktur. Sakal maskesi koyu alanlardan tahmin edilir. Özellikle yoğun sakalın altında ten rengi ve gölge hataları kalabilir. Kaş, sakal, burun profili, ışık ve boyun geçişlerinde bozulma olabilir.
-- Üç yapay videoda önizleme standartta 4,7–7,0 saniye, yüksek kalitede 9,8–15,5 saniye sürdü (M4 Pro, Chrome, 15–30 sn kayıtlar). Çekim, bilgisayara kopyalama, kaydetme ve oyun bu sürelere dahil değil. Bir standart denemede uygulama kısa saçı algılayamadı. Böyle bir durumda listeden elle seç. Gerçek kişi benzerliği ve uçtan uca süre doğrulanmadı.
+- Başın arka tarafı genel bir şablondur. Saç çizgisi ve rengi birkaç açıdan tahmin edilir. Saçsız veya dört hazır kesimden birini seçebilirsin. Bu saç ve renk seçimi yalnızca önizleme ve ayar dosyasına aittir. Yeni .kface dosyasına aktarılmaz. Eski dosyaların ten dokusunda saç izi kalmış olabilir. Göz hareketi doku üzerinde küçük bir görsel efekttir. Mimik kaydı yoktur. Sakal maskesi koyu alanlardan tahmin edilir. Özellikle yoğun sakalın altında ten rengi ve gölge hataları kalabilir. Kaş, sakal, burun profili, ışık ve boyun geçişlerinde bozulma olabilir.
+- Üç yapay videoda önizleme standartta 5,6–7,8 saniye, yüksek kalitede 10,5–17,0 saniye sürdü (M4 Pro, Chrome, 15–30 sn kayıtlar). Çekim, bilgisayara kopyalama, kaydetme ve oyun bu sürelere dahil değil. Bir standart denemede uygulama kısa saçı algılayamadı. Böyle bir durumda listeden elle seç. Gerçek kişi benzerliği ve uçtan uca süre doğrulanmadı.
 
 ## Build and contribute
 

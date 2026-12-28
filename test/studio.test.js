@@ -64,6 +64,10 @@ test('KFACE 2 validates both sizes, metadata and compact eye coordinates', async
     const beard = { color: [35, 29, 21], mask: new Uint8Array(512 * 384).fill(84) }
     const layered = await encode({ ...face, beard })
     assert.equal(layered[5], 3)
+    assert.equal(layered[7], 0)
+    assert.deepEqual([...layered.slice(12, 16)], [0, 0, 0, 88])
+    const alternate = await encode({ ...face, beard, style: 1, line: 95, hair: [250, 1, 90] })
+    assert.deepEqual(layered, alternate)
     assert.equal(layered.length, out.length + 196611)
     assert.equal(layered.at(-33), 84)
     assert.deepEqual([...layered.slice(out.length - 32, out.length - 29)], beard.color)

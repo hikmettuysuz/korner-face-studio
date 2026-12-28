@@ -1,4 +1,10 @@
 export async function encode({ mesh, texture, skin, high = false, style, hair, line, eyes, iris, beard }) {
+  // Version 3 keeps these bytes for earlier readers. The game owns the haircut.
+  if (beard !== undefined) {
+    style = 0
+    hair = [0, 0, 0]
+    line = 88
+  }
   const modern = style !== undefined,
     head = modern ? 36 : 12
   const rgb = (c) => c?.length === 3 && c.every((x) => Number.isInteger(x) && x >= 0 && x <= 255)

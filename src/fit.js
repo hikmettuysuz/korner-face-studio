@@ -269,11 +269,11 @@ export function paint({ mesh, map }, views, high) {
           if (weight < 0.003) continue
           const c = sample(view, interp(map[j], 2, 0), interp(map[j], 2, 1))
           if (!c) continue
-          // Do not blend background into the forehead when a view misses the silhouette.
+          // Exclude scalp hair (class 1) and background above the eyebrows.
           if (
             view.mask &&
             py > 5 &&
-            ![1, 2, 3].includes(view.mask[(interp(map[j], 2, 1) | 0) * view.w + (interp(map[j], 2, 0) | 0)])
+            ![2, 3].includes(view.mask[(interp(map[j], 2, 1) | 0) * view.w + (interp(map[j], 2, 0) | 0)])
           )
             continue
           for (let k = 0; k < 3; k++) rgb[k] += weight * c[k]

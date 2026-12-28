@@ -52,9 +52,28 @@ class Contract(unittest.TestCase):
         self.assertTrue(quality.distinct(box(.1,.4),box(.5,.8)))
         self.assertFalse(quality.distinct(box(.1,.7),box(.13,.69)))
 
-    def test_game_binding(self):
+    @classmethod
+    def setUpClass(cls):
         os.environ["FACE3D_CACHE"] = str(studio.RUNTIME)
-        engine.activate(studio.RUNTIME/"vendor")
+        engine.activate(studio.RUNTIME/"vendor", frames=144)
+
+    def test_dense_matches(self):
+        import ba
+        self.assertEqual(ba.match.keywords["part"], 256)
+        # Compare indices in both directions across a block boundary and ties.
+        for seed in [7,11,23]:
+            rng = np.random.default_rng(seed)
+            a = rng.random((1573,128), dtype=np.float32)
+            a /= np.linalg.norm(a, axis=1, keepdims=True)
+            b = a[rng.permutation(len(a))[:1083]].copy()
+            b[11] = b[88]
+            for mask in [None, rng.random((len(a),len(b))) > .2]:
+                expected = ba.match.func(a,b,near=mask)
+                actual = ba.match(a,b,near=mask)
+                self.assertGreater(len(actual[0]), 600)
+                np.testing.assert_array_equal(actual,expected)
+
+    def test_game_binding(self):
         import standin
         from project import Project
         grid = json.loads((ROOT/"src/template.json").read_text(encoding="utf-8"))["points"]

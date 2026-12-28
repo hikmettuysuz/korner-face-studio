@@ -32,6 +32,9 @@ def activate(folder, frames=120):
     ingest.shape_frames = select
     if frames == 96:
         ba.features = partial(ba.features, count=5600)
+    if frames == 144:
+        # Keep every descriptor. Bound the scratch matrix per worker to 256 rows.
+        ba.match = partial(ba.match, part=256)
     cameras.TRUST = 42 if frames == 96 else 32
     cameras.bridges = list
 
@@ -86,7 +89,7 @@ def process(root, video, mirror, beard, report=print, *, frames=120):
     for name in ("frames", "cameras", "head", "skin", "eyes"):
         step(name)
     # The game replaces scalp strands. Keep brows, lashes and beard at full detail.
-    if frames == 120:
+    if frames in (120, 144):
         step("hair", "--fast")
     else:
         step("hair")

@@ -15,7 +15,7 @@ on:
         description: Compare both platforms with the slower 144-frame setting
         required: false
         type: boolean
-        default: false
+        default: true
 permissions:
   contents: read
 env:
@@ -78,7 +78,7 @@ jobs:
         with:
           name: invented-clip
           path: ${{ runner.temp }}
-      - run: python desktop/studio.py "${{ runner.temp }}/synthetic.mp4" "${{ runner.temp }}/Korner.html" --self ${{ inputs.dense && '--frames 144' || '--frames 120' }}
+      - run: python desktop/studio.py "${{ runner.temp }}/synthetic.mp4" "${{ runner.temp }}/Korner.html" --self ${{ (github.event_name == 'push' || inputs.dense) && '--frames 144' || '--frames 120' }}
       - run: npm ci --ignore-scripts
       - run: npx playwright install chromium
       - run: node desktop/export.mjs "${{ runner.temp }}"

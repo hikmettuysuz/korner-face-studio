@@ -61,6 +61,15 @@ test('KFACE 2 validates both sizes, metadata and compact eye coordinates', async
     assert.deepEqual([...out.slice(5, 8)], [2, +high, 3])
     assert.equal(new DataView(out.buffer).getUint16(28, true), 5800)
     assert(createHash('sha256').update(out.subarray(0, -32)).digest().equals(out.subarray(-32)))
+    const beard = { color: [35, 29, 21], mask: new Uint8Array(512 * 384).fill(84) }
+    const layered = await encode({ ...face, beard })
+    assert.equal(layered[5], 3)
+    assert.equal(layered.length, out.length + 196611)
+    assert.equal(layered.at(-33), 84)
+    assert.deepEqual([...layered.slice(out.length - 32, out.length - 29)], beard.color)
+    assert(createHash('sha256').update(layered.subarray(0, -32)).digest().equals(layered.subarray(-32)))
+    await assert.rejects(encode({ ...face, beard: { ...beard, mask: new Uint8Array(1) } }))
+    await assert.rejects(encode({ ...face, beard: { ...beard, color: [0, -1, 1] } }))
     for (const bad of [{ style: 5 }, { line: 0 }, { eyes: [] }, { high: !high }, { iris: [2, 3, 259] }])
       await assert.rejects(encode({ ...face, ...bad }))
   }

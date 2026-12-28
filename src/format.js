@@ -1,4 +1,4 @@
-export async function encode({ mesh, texture, skin, high = false, style, hair, line, eyes, iris }) {
+export async function encode({ mesh, texture, skin, high = false, style, hair, line, eyes, iris, beard }) {
   const modern = style !== undefined,
     head = modern ? 36 : 12
   const rgb = (c) => c?.length === 3 && c.every((x) => Number.isInteger(x) && x >= 0 && x <= 255)
@@ -9,8 +9,12 @@ export async function encode({ mesh, texture, skin, high = false, style, hair, l
     (!modern && high)
   )
     throw Error('Boyut hatası.')
-  const out = new Uint8Array(head + mesh.length * 6 + texture.length + 32)
-  out.set([75, 70, 65, 67, 69, modern ? 2 : 1, Number(high), style ?? 0, ...skin, 0])
+  const layers = beard !== undefined
+  if (layers && (!modern || !rgb(beard?.color) ||
+      !(beard.mask instanceof Uint8Array) || beard.mask.length !== 512 * 384))
+    throw Error('Geçersiz sakal katmanı.')
+  const out = new Uint8Array(head + mesh.length * 6 + texture.length + (layers ? 3 + 512 * 384 : 0) + 32)
+  out.set([75, 70, 65, 67, 69, layers ? 3 : modern ? 2 : 1, Number(high), style ?? 0, ...skin, 0])
   const bytes = new DataView(out.buffer)
   if (modern) {
     if (
@@ -44,6 +48,10 @@ export async function encode({ mesh, texture, skin, high = false, style, hair, l
     }
   }
   out.set(texture, p)
+  if (layers) {
+    out.set(beard.color, p + texture.length)
+    out.set(beard.mask, p + texture.length + 3)
+  }
   const hash = await crypto.subtle.digest('SHA-256', out.subarray(0, -32))
   out.set(new Uint8Array(hash), out.length - 32)
   return out

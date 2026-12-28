@@ -16,3 +16,5 @@ dist/
 *.wasm
 .playwright-cli/
 .DS_Store
+
+*.klook

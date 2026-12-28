@@ -41,15 +41,17 @@
 <div><p class="tag">02 &nbsp; / &nbsp; ÖNİZLEME</p><h1>Her açıdan bak.</h1><p id="info"></p>
 <div class="controls">
 <label>Saç<select id="style"><option value="0">Saçsız</option><option value="1">Kazınmış</option><option value="2">Kısa</option><option value="3">Yana taralı</option><option value="4">Dalgalı</option></select></label>
-<label>Renk<input type="color" id="hair"></label>
+<label>Saç rengi<input type="color" id="hair"></label>
 <label>Kaş vurgusu<input id="brow" type="range" min="0" max="170" value="85"></label>
 <label>Sakal vurgusu<input id="beard" type="range" min="0" max="170" value="85"></label>
+<label>Sakal rengi<input type="color" id="beardColor"></label>
+<div><button id="preset">Ayarları kaydet</button><button id="open">Ayarları aç</button><input id="settings" hidden type="file" accept=".klook"></div>
 </div>
-<small>Modeli sürükleyerek döndür. Saç ve forma temsili. Oyunda Korner’in kendi modelleri kullanılır.</small>
+<output id="feedback" role="status"></output><small>Modeli sürükleyerek döndür. Saç ve forma temsili. Oyunda Korner’in kendi modelleri kullanılır.</small>
 <p>Dosya tanınabilir yüzünü içerir. Özel tut. Korner'in destekleyen sürümünde Karakter → Yüz bölümünden içe aktar.</p>
 <button class="primary" id="save">Onayla ve .kface kaydet</button><button class="reset">Temizle ve başa dön</button></div>
 </section>
 </main>
-<footer><span>Deneysel 0.2 &nbsp; · &nbsp; Ham video gönderilmez.</span><button id="notices">Lisansları indir</button></footer>
+<footer><span>Deneysel 0.3 &nbsp; · &nbsp; Ham video gönderilmez.</span><button id="notices">Lisansları indir</button></footer>
 <script type="module">/*APP*/</script>
 </html>

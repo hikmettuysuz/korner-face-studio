@@ -36,7 +36,17 @@ The file is exactly 2,483,012 bytes (standard) or 9,560,900 bytes (high). Intege
 
 Eye fields are UV center X, Y, half width and half height multiplied by 10,000. X must be 3700…4800 on the image left and 5200…6300 on the right. Y is 3800…5300, half width 170…500 and half height 60…230. All limits are inclusive.
 
-## Both versions
+## Version 3
+
+Use version byte 3 and the version 2 header, eye bounds, geometry and RGB resolution. Keep the eyebrows in the texture and omit the painted scalp. Approximate the skin underneath facial hair. Append three sRGB bytes for the beard and 512 × 384 unsigned bytes of beard opacity (0–255, top row first, same UVs as the head), then compute the 32-byte SHA-256 over all preceding bytes. Exact sizes are 2,679,623 or 9,757,511 bytes. A reader must reject any mismatch between version, resolution and size. An older reader should reject these files.
+
+Haircuts are local assets. The game can change the hair and replace the beard mask independently without reprocessing the video. Some visible stubble or shadows may remain in the base texture.
+
+## Local settings
+
+Korner-Lite.klook contains UTF-8 JSON with format KLOOK-LITE1, string fields style (0–4), hair and beardColor (#rrggbb), brow and beard (0–170). It is limited to 2 KiB. It is a preset for another preview in this app. The separate detailed viewer uses KLOOK1 with different controls. The game accepts only .kface files.
+
+## All versions
 
 Coordinates use the neutral ICT frame. X points to the person's left, Y up, Z forward. The eye midpoint is near (0, 360, 790). UV is (column/160, row/127). Row 0 is a collapsed crown, the last row is inside the collar. Columns 0 and 160 coincide. Column 80 faces forward. From each quad in row-major order use top left, bottom left, bottom right and then bottom right, top right, top left. Omit the second triangle along the crown. The reader creates its own normals and indices.
 

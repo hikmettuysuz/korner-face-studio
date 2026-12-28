@@ -163,19 +163,46 @@ function progress(text, n) {
   $('status').textContent = text + ' · %' + n
   $('progress').value = n
 }
-let output, source
-function display() {
-  const hair = $('hair')
+let source
+function appearance(layered) {
+  const rgb = (id) => $(id)
     .value.slice(1)
     .match(/../g)
     .map((s) => parseInt(s, 16))
-  output = groom(source.base, source.details, +$('style').value, hair, [
+  return groom(source.base, source.details, +$('style').value, rgb('hair'), [
     +$('brow').value / 100,
     +$('beard').value / 100,
-  ])
-  preview(output)
+  ], rgb('beardColor'), layered)
 }
-for (const id of ['style', 'hair', 'brow', 'beard']) $(id).onchange = display
+function display() {
+  preview(appearance(false))
+}
+const controls = ['style', 'hair', 'brow', 'beard', 'beardColor']
+for (const id of controls) $(id).onchange = display
+$('preset').onclick = () => {
+  const values = Object.fromEntries(controls.map((k) => [k, $(k).value]))
+  download(JSON.stringify({ format: 'KLOOK-LITE1', ...values }), 'Korner-Lite.klook', 'application/json')
+}
+$('open').onclick = () => $('settings').click()
+$('settings').onchange = async (e) => {
+  const f = e.target.files[0]
+  e.target.value = ''
+  if (!f) return
+  try {
+    if (f.size > 2048) throw Error()
+    const o = JSON.parse(await f.text())
+    const color = (s) => /^#[0-9a-f]{6}$/.test(s)
+    const level = (s) => /^[0-9]{1,3}$/.test(s) && Number(s) <= 170
+    if (o?.format !== 'KLOOK-LITE1' || !controls.every((k) => typeof o[k] === 'string') ||
+        !/^[0-4]$/.test(o.style) || !color(o.hair) || !color(o.beardColor) || !level(o.brow) || !level(o.beard))
+      throw Error()
+    for (const k of controls) $(k).value = o[k]
+    display()
+    $('feedback').textContent = 'Ayarlar açıldı.'
+  } catch {
+    $('feedback').textContent = 'Geçersiz ayar dosyası. Korner Lite ayarlarını seç.'
+  }
+}
 $('file').onchange = () => {
   const f = $('file').files[0]
   $('chosen').textContent = f ? f.name : 'MOV · MP4 · WebM'
@@ -193,6 +220,7 @@ $('form').onsubmit = async (e) => {
     const high = $('high').checked
     source = await scan($('file').files[0], $('mirror').checked, high)
     $('style').value = source.details.style
+    $('beardColor').value = '#' + source.details.accents[1].color.map((c) => c.toString(16).padStart(2, '0')).join('')
     $('hair').value = '#' + source.details.hair.map((c) => c.toString(16).padStart(2, '0')).join('')
     display()
     $('ready').hidden = false
@@ -213,7 +241,7 @@ $('form').onsubmit = async (e) => {
   $('chosen').textContent = ''
 }
 $('save').onclick = async () => {
-  const bytes = await encode(output)
+  const bytes = await encode(appearance(true))
   download(bytes, 'Korner.kface', 'application/octet-stream')
 }
 function download(data, name, type) {

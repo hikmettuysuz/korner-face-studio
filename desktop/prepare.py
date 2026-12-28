@@ -18,15 +18,32 @@ def patch_source(folder):
             raise RuntimeError(f"Unexpected source in {name}")
         path.write_text(source.replace(before, after), encoding="utf-8")
 
-    edit("lib/core.py", "    global _lib", """    global _lib
+    # Load the prebuilt library even when many workers rasterize at once.
+    core = (folder/"scripts/lib/core.py").read_text(encoding="utf-8")
+    edit("lib/core.py", core[core.index("def _raster_lib"):core.index("def raster(")], """def _raster_lib():
+    global _lib
     if _lib is None:
-        _lib = ctypes.CDLL(os.path.join(CACHE, 'raster.dll' if sys.platform == 'win32' else 'raster.so'))""")
+        _lib = ctypes.CDLL(os.path.join(CACHE, 'raster.dll' if sys.platform == 'win32' else 'raster.so'))
+    return _lib
+
+
+""")
+    edit("steps/cameras.py", "for limit, line in ((.8, 6), (gate, 3), (gate, 3), (gate, 3), (gate, 3)):",
+         "for limit, line in ((.8, 6), (gate, 3), (gate, 3), (gate, 3), (gate, 3))[:P.tune('cameras', 'rounds', 5)]:")
     # Windows cannot reopen a delete-on-close file from FFmpeg. Python 3.12+.
     edit("lib/media.py", "suffix='.txt'", "suffix='.txt', delete_on_close=False")
     edit("lib/media.py", "for hardware in ([['-hwaccel', 'videotoolbox'], []] if sys.platform == 'darwin' else [[]]):", "for hardware in [[]]:")
     for marker in ("'-select_streams'", "'-nostdin'"):
         edit("lib/media.py", marker, "'-protocol_whitelist', 'file', '-format_whitelist', 'mov,matroska,webm', " + marker)
-    edit("steps/ingest.py", "if subprocess.run(clone, capture_output=True).returncode:\n            shutil.copyfile(f, target)", "shutil.copyfile(f, target)")
+    ingest = (folder/"scripts/steps/ingest.py").read_text(encoding="utf-8")
+    edit("steps/ingest.py", ingest[ingest.index("        clone ="):ingest.index("        P.j['clips'][name] =")],
+         "        shutil.copyfile(f, target)\n")
+    # Reject misleading container durations before a long decode fills the disk.
+    edit("lib/media.py", "waiting.append((next(order),", """index = next(order)
+                    if index >= 3300:
+                        raise Stop('Video is longer than declared.')
+                    waiting.append((index,""")
+
 
 ENGINE = "f2d8aeb45880bd6db8da3d07c8a6f8607aa48f6a"
 ICT = "da5f95a607f5e6b37755b38d3385d7f2853732e5"

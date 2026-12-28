@@ -2,8 +2,20 @@ name: Desktop parity
 on:
   push:
     branches: [codex/offline-studio]
-    paths: ['desktop/**', '.github/workflows/desktop.yml', 'src/format.js', 'src/template.json']
+    paths:
+      - desktop/**
+      - .github/workflows/desktop.yml
+      - src/format.js
+      - src/template.json
+      - tools/desktop.py
+      - test/*_test.py
   workflow_dispatch:
+    inputs:
+      dense:
+        description: Compare both platforms with the slower 144-frame setting
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
 env:
@@ -13,7 +25,7 @@ env:
 jobs:
   clip:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,7 +36,13 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
       - run: python -m pip install --only-binary=':all:' -r desktop/requirements.txt
       - run: python desktop/prepare.py
-      - run: python desktop/fixture.py "${{ runner.temp }}"
+      - uses: actions/cache@v4
+        id: fixture
+        with:
+          path: ${{ runner.temp }}/synthetic.mp4
+          key: synthetic-v1-${{ hashFiles('desktop/fixture.py', 'desktop/requirements.txt', 'desktop/prepare.py') }}
+      - if: steps.fixture.outputs.cache-hit != 'true'
+        run: python desktop/fixture.py "${{ runner.temp }}"
       - uses: actions/upload-artifact@v4
         with:
           name: invented-clip
@@ -54,11 +72,13 @@ jobs:
         run: which ffmpeg || brew install ffmpeg
       - run: python -m pip install --only-binary=':all:' -r desktop/requirements.txt
       - run: python desktop/prepare.py
+      - run: python test/desktop_test.py
+      - run: python test/launcher_test.py
       - uses: actions/download-artifact@v4
         with:
           name: invented-clip
           path: ${{ runner.temp }}
-      - run: python desktop/studio.py "${{ runner.temp }}/synthetic.mp4" "${{ runner.temp }}/Korner.html" --self
+      - run: python desktop/studio.py "${{ runner.temp }}/synthetic.mp4" "${{ runner.temp }}/Korner.html" --self ${{ inputs.dense && '--frames 144' || '--frames 120' }}
       - run: npm ci --ignore-scripts
       - run: npx playwright install chromium
       - run: node desktop/export.mjs "${{ runner.temp }}"

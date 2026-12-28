@@ -30,6 +30,17 @@ function kornerPanel(v) {
       <small>Yüz dosyanı özel tut. Karakter → Yüz → Yüz dosyası seç.</small>
       <output role="status"></output>
     </article>`
+  if (grid.sparse || grid.partial) {
+    panel.open = true
+    const warning = document.createElement('small')
+    warning.style.color = '#ffd8a1'
+    warning.textContent = [
+      grid.sparse && 'Yüzey ayrıntısı az. Burun ve çeneyi kontrol et.',
+      grid.partial && 'Bir profil eksik. O taraftaki çene ve kulak tahmini.',
+      'Gerekirse önden yumuşak ışıkta iki kulağı da gösterecek şekilde daha yavaş çek.'
+    ].filter(Boolean).join(' ')
+    panel.querySelector('article').prepend(warning)
+  }
   document.body.append(panel)
   const el = id => panel.querySelector('#' + id)
   const say = s => { panel.querySelector('output').textContent = s }
@@ -215,7 +226,8 @@ function kornerPanel(v) {
       }
     }
     return {mesh, texture, skin, style:0, hair:[0,0,0], line:88,
-      eyes:grid.eyes, iris:[78,55,42], high:true,
+      eyes:grid.eyes, high:true,
+      iris:v.J.look.iris.map(x => Math.round(255*(x <= .0031308 ? 12.92*x : 1.055*x**(1/2.4)-.055))),
       beard:{color:beard,mask:Uint8Array.from(density,x=>Math.round(x*255))}}
   }
 

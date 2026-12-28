@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 const dir = process.argv[2]
-const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
+const browser = await chromium.launch({ channel: process.env.BROWSER || undefined, args: ['--enable-unsafe-swiftshader'] })
 try {
   const page = await browser.newPage({ offline: true })
   const errors = []
@@ -14,7 +14,9 @@ try {
   page.on('pageerror', err => errors.push(err.message))
   page.setDefaultTimeout(180000)
   await page.goto(pathToFileURL(join(dir, 'Korner.html')).href)
-  await page.locator('#korner summary').click()
+  await page.waitForFunction(() => window.face3d?.test.ready)
+  if (!(await page.locator('#korner').evaluate(panel => panel.open)))
+    await page.locator('#korner summary').click()
   const pending = page.waitForEvent('download')
   await page.locator('#aktar').click()
   const output = join(dir, 'synthetic.kface')

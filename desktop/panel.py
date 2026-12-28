@@ -56,10 +56,17 @@ def ekle(s, kod):
 
 def render(project, root):
     import deliver
+    from project import yaw_pitch
+    import numpy as np
 
     src = Path(__file__).resolve().parents[1] / "src"
     points = json.loads((src / "template.json").read_text(encoding="utf-8"))["points"]
     grid = bagla(project, root / "page/data", points)
+    with np.load(root / "work/points.npz") as points:
+        grid["sparse"] = len(points["X"]) < 8000
+    cams = project.cams()
+    angles = [yaw_pitch(cams.row(i))[0] for i in range(len(cams))]
+    grid["partial"] = min(angles) > -60 or max(angles) < 60
     panel = Path(__file__).with_name("panel.js").read_text(encoding="utf-8")
     encoder = (src / "format.js").read_text(encoding="utf-8").replace("export async", "async")
     panel = panel.replace("/*ENCODE*/", encoder)

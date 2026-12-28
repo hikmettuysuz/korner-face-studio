@@ -1,10 +1,19 @@
 # Korner Face Studio
 
+| Seçenek | Ne yapar? | Kurulum |
+| --- | --- | --- |
+| [Ayrıntılı masaüstü önizlemesini indir](https://github.com/hikmettuysuz/korner-face-studio/raw/refs/heads/codex/offline-studio/download/Korner-Detay.zip) | Çok açılı kamera çözümü, 3B yüz, 4K yüz dokusu ve düzenlenebilir yerel model | Önce [gereksinimleri ve adımları](DESKTOP.md) oku. İlk kurulum internet ister. |
+| [Hafif tarayıcı uygulamasını indir](https://github.com/hikmettuysuz/korner-face-studio/raw/refs/heads/codex/offline-studio/download/Korner-Face-Studio.zip) | Daha kısa sürede yaklaşık bir yüz ve forma önizlemesi | Chrome veya Edge ile açılır. |
+
+İki seçenek de tek bir yerel video kullanır ve aynı Korner dosya biçimine aktarır. **Tarayıcıdaki yüksek kalite** ve **ayrıntılı masaüstü** ayrı yöntemlerdir. Masaüstü sürümünde hesaplama bilgisayarında yapılır. Windows ve macOS karşılaştırmasını [yapay videoyla kontrol ediyoruz](https://github.com/hikmettuysuz/korner-face-studio/actions/workflows/desktop.yml). Gerçek kişi benzerliği garanti edilmez.
+
+## Hafif tarayıcı uygulaması
+
 **[Deneysel sürümü indir · ZIP](https://github.com/hikmettuysuz/korner-face-studio/raw/refs/heads/codex/offline-studio/download/Korner-Face-Studio.zip)**
 
 Telefonla çektiğin tek bir videodan, kendi bilgisayarında döndürülebilir bir 3B baş oluştur. Videoyu bir siteye yüklemen gerekmez. Uygulama indirildikten sonra çevrimdışı çalışır. Taslak Korner istemcisiyle uyumludur. Yayımlanmış oyunda içe aktarma henüz yok.
 
-## Kullanım
+### Kullanım
 
 1. ZIP dosyasını çıkar. İçindeki **Korner-Face-Studio.html** dosyasını güncel Chrome veya Edge ile aç. İnternet bağlantısını keserek de kullanabilirsin. Python kurulumu ve hesap gerekmez.
 2. Telefonunda tek başına, filtresiz ve önden aydınlatmayla 25–30 saniyelik bir video çek. Sağ elini bir saniye kaldır. Başını sabit tutup telefonu bir kulağından öbürüne, sonra biraz aşağıdan geriye götür.
@@ -15,7 +24,7 @@ Telefonla çektiğin tek bir videodan, kendi bilgisayarında döndürülebilir b
 
 ZIP SHA-256 `263a2e406d6134dd2a705708c510830182a041f2f12e63942d3c0cabc88eadb4`
 
-## Kalite seçimi
+### Kalite seçimi
 
 | Mod | Hedef süre | Kare | Açı üst sınırı | Biçim bileşeni | Uyum turu | Doku | Dosya |
 | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
@@ -24,7 +33,7 @@ ZIP SHA-256 `263a2e406d6134dd2a705708c510830182a041f2f12e63942d3c0cabc88eadb4`
 
 Bu süreler cihaz garantisi değildir. Hazır olduğunda beklemeden sonucu gösterir. İki seçenek de aynı 3B ağ düzenini kullanır. Yüksek kalite ayrıca kamera odak uzaklığını farklı açılardan sınar. Daha ayrıntılı dokunun benzerliği artıracağı garanti edilemez.
 
-## Uyumluluk ve sınırlar
+### Uyumluluk ve sınırlar
 
 - Windows ve macOS için tek tarayıcı uygulaması. macOS Apple Silicon üzerinde Chrome'da test edildi. Windows’ta gerçek videoyla baştan sona kullanım ve Edge doğrulaması bekliyor. WebGL 2, WebAssembly ve yerel video kod çözücüsü gerekli. Safari ve telefon tarayıcısı test edilmedi.
 - H.264 MP4 önerilir. MOV, M4V, WebM ve HEVC desteği tarayıcıya bağlı. 12–55 saniye, en fazla 500 MiB ve 4096 × 2304 piksel veya dikey eşdeğeri.

@@ -1,0 +1,59 @@
+name: Offline studio
+on:
+  push:
+    branches: [codex/offline-studio, main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  portable:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install chromium
+      - name: Load model locally, run inference and export a neutral fixture
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright'
+          import { readFile, writeFile } from 'node:fs/promises'
+          import { resolve } from 'node:path'
+          import { pathToFileURL } from 'node:url'
+          import assert from 'node:assert/strict'
+          const html = await readFile('dist/Korner-Face-Studio.html','utf8')
+          const path = resolve('dist/runtime.html')
+          await writeFile(path,html.replace('</script>', 'window.testHooks = { load, unpack, encode, width, height }; </script>'))
+          const browser = await chromium.launch({args:['--enable-unsafe-swiftshader']})
+          try {
+            const page = await browser.newPage({offline:true})
+            const network=[]
+            page.on('request', r=>{if(/^https?:/.test(r.url()))network.push(r.url())})
+            await page.goto(pathToFileURL(path).href)
+            const result=await page.evaluate(async()=>{
+              const {load,unpack,encode,width,height}=window.testHooks
+              const detector=await load()
+              const canvas=document.createElement('canvas')
+              canvas.width=canvas.height=256
+              canvas.getContext('2d').fillRect(0,0,256,256)
+              const faces=detector.detect(canvas).faceLandmarks.length
+              detector.close()
+              const {points}=JSON.parse(new TextDecoder().decode(await unpack('template')))
+              const bytes=await encode({mesh:points,texture:new Uint8Array(width*height*3),skin:[96,86,74]})
+              return [faces,bytes.length]
+            })
+            assert.deepEqual(result,[0,2482988])
+            assert.deepEqual(network,[])
+          } finally {await browser.close()}
+          JS

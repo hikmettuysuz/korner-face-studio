@@ -13,6 +13,10 @@
 <p>Telefonla çektiğin kısa videodan bir 3B model oluştur. İşlem bu cihazda yapılır.</p>
 <form id="form">
 <label class="file"><strong>＋ &nbsp; Video seç</strong><span id="chosen">MOV · MP4 · WebM</span><input id="file" type="file" accept=".mov,.mp4,.m4v,.webm" required></label>
+<fieldset><legend>İşlem kalitesi</legend><div class="modes">
+<label><input type="radio" name="quality" id="standard" checked><span><b>Standart</b><br>3–5 dk · 1K doku</span></label>
+<label><input type="radio" name="quality" id="high"><span><b>Yüksek kalite</b><br>10–15 dk · 2K doku</span></label>
+</div><small>Bunlar hedef sürelerdir. Bilgisayarına ve videona göre değişir.</small></fieldset>
 <label><input required type="checkbox" id="consent">18 yaşını doldurdum ve video bana ait.</label>
 <label><input type="checkbox" id="mirror">Videoda sağ elim sağda görünüyor. Görüntüyü çevir.</label>
 <button disabled class="primary" id="start">3B model oluştur &nbsp; →</button>
@@ -35,11 +39,17 @@
 <section id="ready" hidden>
 <div><canvas id="preview" width="800" height="800"></canvas><input id="turn" type="range" min="-180" max="180" value="0" aria-label="Başı döndür"></div>
 <div><p class="tag">02 &nbsp; / &nbsp; ÖNİZLEME</p><h1>Her açıdan bak.</h1><p id="info"></p>
-<label>Saç tonu<select id="hair"><option value="352822">Koyu kahve</option><option value="201f21">Siyah</option><option value="806047">Kumral</option><option value="c5a57a">Sarı</option><option value="96928e">Gri</option><option value="none">Saçsız</option></select></label>
+<div class="controls">
+<label>Saç<select id="style"><option value="0">Saçsız</option><option value="1">Kazınmış</option><option value="2">Kısa</option><option value="3">Yana taralı</option><option value="4">Dalgalı</option></select></label>
+<label>Renk<input type="color" id="hair"></label>
+<label>Kaş vurgusu<input id="brow" type="range" min="0" max="170" value="85"></label>
+<label>Sakal vurgusu<input id="beard" type="range" min="0" max="170" value="85"></label>
+</div>
+<small>Modeli sürükleyerek döndür. Saç ve forma temsili. Oyunda Korner’in kendi modelleri kullanılır.</small>
 <p>Dosya tanınabilir yüzünü içerir. Özel tut. Korner'in destekleyen sürümünde Karakter → Yüz bölümünden içe aktar.</p>
 <button class="primary" id="save">Onayla ve .kface kaydet</button><button class="reset">Temizle ve başa dön</button></div>
 </section>
 </main>
-<footer><span>Deneysel 0.1 &nbsp; · &nbsp; Ham video gönderilmez.</span><button id="notices">Lisansları indir</button></footer>
+<footer><span>Deneysel 0.2 &nbsp; · &nbsp; Ham video gönderilmez.</span><button id="notices">Lisansları indir</button></footer>
 <script type="module">/*APP*/</script>
 </html>

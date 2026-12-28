@@ -3,7 +3,7 @@ import { chromium } from 'playwright'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
-const [clip, out] = process.argv.slice(2)
+const [clip, out, quality = 'standard'] = process.argv.slice(2)
 const browser = await chromium.launch({ channel: process.env.BROWSER || 'chrome', headless: true })
 try {
   const page = await browser.newPage({ viewport: { width: 1140, height: 840 }, offline: true })
@@ -28,6 +28,7 @@ try {
   await page.waitForSelector('.error')
   assert(!(await page.locator('#save').isVisible()))
   await page.reload()
+  await page.locator('#' + quality).check()
   await page.locator('#file').setInputFiles(clip)
   await page.locator('#consent').check()
   await page.locator('#start').click()
@@ -35,10 +36,23 @@ try {
   console.log(await page.locator('#status').textContent(), await page.locator('#info').textContent())
   assert(await page.locator('#ready').isVisible())
   await page.screenshot({ path: join(out, 'studio-result.png') })
+  assert(
+    (await page.locator('#info').textContent()).includes(quality === 'high' ? 'Yüksek kalite' : 'Standart'),
+  )
+  console.log('Auto style', await page.locator('#style').inputValue())
+  const style = process.env.TEST_HAIR
+  if (style) await page.locator('#style').selectOption(style)
+  await page.screenshot({ path: join(out, 'studio-style.png') })
   const saved = page.waitForEvent('download')
   await page.locator('#save').click()
   await (await saved).saveAs(join(out, 'synthetic.kface'))
-  await page.locator('#hair').selectOption('none')
+  const bytes = await (await import('node:fs/promises')).readFile(join(out, 'synthetic.kface'))
+  assert.equal(bytes.length, quality === 'high' ? 9560900 : 2483012)
+  assert.equal(bytes[5], 2)
+  if (style) assert.equal(bytes[7], Number(style))
+  await page.locator('#style').selectOption('0')
+  await page.locator('#beard').press('ArrowLeft')
+  await page.locator('#brow').press('ArrowRight')
   await page.locator('#turn').press('ArrowRight')
   await page.locator('#ready .reset').click()
   await page.waitForSelector('#form')

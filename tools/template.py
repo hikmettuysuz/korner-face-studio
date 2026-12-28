@@ -99,3 +99,24 @@ Path("src/template.json").write_text(
     )
     + "\n"
 )
+
+# Quantize the generic ICT identity modes on the same grid and landmarks.
+# Keep the neck fixed where it meets the jersey.
+from scipy.spatial import cKDTree
+
+grid = points.reshape(-1, 3)
+dist, ids = cKDTree(v[:11248]).query(grid, 4)
+weights = 1 / (0.01 + dist**2)
+weights /= weights.sum(1, keepdims=True)
+weights *= (ease(-11, -5, grid[:, 1]) * ease(5, 1, dist[:, 0]))[:, None]
+with Path("src/identity.dat").open("wb") as stream:
+    for mode in ict["I"]:
+        delta = np.vstack(
+            [
+                (mode[tri] * bary[:, :, None]).sum(axis=1),
+                (mode[ids] * weights[:, :, None]).sum(axis=1),
+            ]
+        )
+        scale = np.abs(delta).max() / 127
+        stream.write(np.asarray(scale, dtype="<f4").tobytes())
+        stream.write(np.rint(delta / scale).astype("i1").tobytes())

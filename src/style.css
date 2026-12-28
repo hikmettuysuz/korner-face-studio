@@ -199,3 +199,60 @@ main:has(#ready:not([hidden])) :is(#formArea, aside) {
     font-size: 11px;
   }
 }
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+legend {
+  font-size: 14px;
+  font-weight: 600;
+}
+.modes,
+.controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.modes label {
+  background: #112327;
+  border: 1px solid #375051;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 6px 0;
+  cursor: pointer;
+}
+.modes label:has(:checked) {
+  background: #1b332f;
+  border-color: #c4f886;
+}
+.modes b {
+  color: #fff;
+}
+main small {
+  color: #aec2c2;
+  letter-spacing: 0;
+  font: 400 13px/1.5 system-ui;
+}
+.controls label {
+  display: grid;
+  gap: 6px;
+  margin: 5px 0 10px;
+}
+.controls input {
+  width: 100%;
+  margin: 0;
+}
+input[type='color'] {
+  height: 43px;
+  background: #203538;
+  padding: 5px;
+  border: none;
+  border-radius: 10px;
+}
+@media (max-width: 465px) {
+  .modes {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

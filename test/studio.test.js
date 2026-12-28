@@ -40,3 +40,52 @@ test('Do not serialize non-finite geometry', async () => {
   mesh[2] = [0, NaN, 0]
   await assert.rejects(encode({ mesh, texture: new Uint8Array(width * height * 3), skin: [100, 100, 100] }))
 })
+
+test('KFACE 2 validates both sizes, metadata and compact eye coordinates', async () => {
+  const appearance = {
+    mesh: neutral.points,
+    skin: [110, 78, 56],
+    style: 3,
+    hair: [53, 43, 41],
+    line: 91,
+    iris: [39, 25, 20],
+    eyes: [
+      [0.42, 0.45, 0.031, 0.011],
+      [0.58, 0.45, 0.031, 0.011],
+    ],
+  }
+  for (const high of [false, true]) {
+    const face = { ...appearance, high, texture: new Uint8Array(width * height * 3 * (high ? 4 : 1)) }
+    const out = await encode(face)
+    assert.equal(out.length, high ? 9560900 : 2483012)
+    assert.deepEqual([...out.slice(5, 8)], [2, +high, 3])
+    assert.equal(new DataView(out.buffer).getUint16(28, true), 5800)
+    assert(createHash('sha256').update(out.subarray(0, -32)).digest().equals(out.subarray(-32)))
+    for (const bad of [{ style: 5 }, { line: 0 }, { eyes: [] }, { high: !high }, { iris: [2, 3, 259] }])
+      await assert.rejects(encode({ ...face, ...bad }))
+  }
+})
+test('Both identity fits preserve the crown, front, seam and finite geometry', async () => {
+  const { identity } = await import('../src/fit.js')
+  const basis = readFileSync('src/identity.dat')
+  const hashes = new Set()
+  for (const high of [false, true]) {
+    const lm = neutral.landmarks.map(([x, y, z]) => [x * 1.03, y * 0.97, z + 0.17 * Math.sin(y)])
+    const views = select(
+      Array.from({ length: 17 }, (_, i) => view((i - 8) * 0.14, lm)),
+      high,
+    )
+    assert(views.length >= (high ? 15 : 7))
+    let passes = 0
+    const { mesh } = await identity(neutral, views, basis, high, () => passes++)
+    assert.equal(passes, high ? 5 : 2)
+    hashes.add(createHash('sha256').update(JSON.stringify(mesh)).digest('hex'))
+    mesh.forEach(([x, y, z], i) => {
+      assert([x, y, z].every(Number.isFinite))
+      if (i < cols) assert.deepEqual(mesh[i], mesh[0])
+      if (i % cols === 0) assert.deepEqual(mesh[i], mesh[i + cols - 1])
+      if (i >= cols && Math.abs(x) < 6 && z > 6 && y > -4 && y < 10) assert(y < mesh[i - cols][1])
+    })
+  }
+  assert.equal(hashes.size, 2)
+})

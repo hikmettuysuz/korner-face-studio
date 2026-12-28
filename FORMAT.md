@@ -1,4 +1,6 @@
-# KFACE 1
+# KFACE
+
+## Version 1 (legacy)
 
 One little-endian file, exactly 2,482,988 bytes. No container, embedded code, camera fields, input metadata, URLs, archive, image decoder or dynamic counts. Reject unknown versions, lengths, reserved bits and trailing bytes before using geometry.
 
@@ -12,6 +14,29 @@ One little-endian file, exactly 2,482,988 bytes. No container, embedded code, ca
 | 12 | 123648 | 128 rows × 161 columns of signed int16 XYZ, 0.1 mm units |
 | 123660 | 2359296 | 1024 × 768 sRGB RGB8, top row first |
 | 2482956 | 32 | SHA-256 of all preceding bytes |
+
+## Version 2
+
+The file is exactly 2,483,012 bytes (standard) or 9,560,900 bytes (high). Integers are little-endian. Offsets 0–4, 8–10 and reserved byte 11 are unchanged. Authorize only the following values. A hairstyle ID is an enum, never a path.
+
+| Offset | Bytes | Contents |
+| ---: | ---: | --- |
+| 5 | 1 | Version 2 |
+| 6 | 1 | 0 standard or 1 high, must match total length |
+| 7 | 1 | 0 bald, 1 buzz, 2 short, 3 side part, 4 wavy |
+| 12 | 3 | Hair sRGB RGB8 |
+| 15 | 1 | Hairline height in mm, 72…109 |
+| 16 | 3 | Iris sRGB RGB8 |
+| 19 | 1 | Zero |
+| 20 | 8 | Image-left eye, four unsigned 16-bit integers |
+| 28 | 8 | Image-right eye, same layout |
+| 36 | 123648 | Same vertex order and scale as version 1 |
+| 123684 | 2359296 or 9437184 | 1024 × 768 or 2048 × 1536 sRGB RGB8. Brows and beard are baked in |
+| end − 32 | 32 | SHA-256 of all preceding bytes |
+
+Eye fields are UV center X, Y, half width and half height multiplied by 10,000. X must be 3700…4800 on the image left and 5200…6300 on the right. Y is 3800…5300, half width 170…500 and half height 60…230. All limits are inclusive.
+
+## Both versions
 
 Coordinates use the neutral ICT frame. X points to the person's left, Y up, Z forward. The eye midpoint is near (0, 360, 790). UV is (column/160, row/127). Row 0 is a collapsed crown, the last row is inside the collar. Columns 0 and 160 coincide. Column 80 faces forward. From each quad in row-major order use top left, bottom left, bottom right and then bottom right, top right, top left. Omit the second triangle along the crown. The reader creates its own normals and indices.
 

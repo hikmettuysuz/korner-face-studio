@@ -1,0 +1,16 @@
+{
+  "name": "korner-face-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.5.0"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; media-src blob:; img-src data: blob:; worker-src blob:; connect-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korner · Face Studio</title>
+<style>/*STYLE*/</style>
+<header><b><i>◩</i> KORNER <em>Face Studio</em></b><small>● &nbsp; Çevrimdışı</small></header>
+<main>
+<section id="formArea">
+<p class="tag">01 &nbsp; / &nbsp; YÜZ TARAMA</p>
+<h1>Yüzünü sahaya taşı.</h1>
+<p>Telefonla çektiğin kısa videodan bir 3B model oluştur. İşlem bu cihazda yapılır.</p>
+<form id="form">
+<label class="file"><strong>＋ &nbsp; Video seç</strong><span id="chosen">MOV · MP4 · WebM</span><input id="file" type="file" accept=".mov,.mp4,.m4v,.webm" required></label>
+<label><input required type="checkbox" id="consent">18 yaşını doldurdum ve video bana ait.</label>
+<label><input type="checkbox" id="mirror">Videoda sağ elim sağda görünüyor. Görüntüyü çevir.</label>
+<button disabled class="primary" id="start">3B model oluştur &nbsp; →</button>
+</form>
+<p id="warning" hidden>Dosyayı bilgisayarına indirip güncel Chrome veya Edge ile aç.</p>
+<div id="working" hidden><p id="status" role="status"></p><progress id="progress" max="100"></progress><button class="reset">Başa dön</button></div>
+</section>
+<aside>
+<svg viewBox="0 0 360 204" fill="none" stroke="#90d5bb" stroke-width="1.4" aria-hidden="true">
+<defs><pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".7" fill="#528170"/></pattern></defs>
+<rect width="360" height="204" fill="url(#grid)" stroke="none"/>
+<g stroke="#70b59e"><path d="M136 88Q137 30 180 30T224 88L214 126L194 147L180 151L166 147L146 126Z M136 88L151 70L180 72L209 70L224 88M146 126L162 105L180 110L198 105L214 126M162 105L151 70L159 38M198 105L209 70L201 38M180 31V110M166 147L167 124H193L194 147M167 124L162 105M193 124L198 105" /><path d="M149 87L159 83L170 88L160 91ZM190 88L201 83L211 87L200 91Z M174 105L180 90L186 105M170 125L180 128L190 125" stroke="#d4ffe7" /></g>
+<path d="M103 44H84V65M257 44H276V65M84 113V134H103M257 134H276V113" stroke="#e0ffa6" stroke-width="3"/>
+<path d="M53 109C53 201 306 201 306 109" stroke="#caf885" stroke-dasharray="4 4"/>
+<path d="M298 120L306 108L314 120" stroke="#caf885" stroke-width="2"/>
+</svg>
+<h2>Tek çekim, 30 saniye</h2>
+<ol><li>Yumuşak ışıkta, filtresiz çek. Sağ elini bir saniye kaldır.</li><li>Başını sabit tut. Telefonu 30 cm uzaktan bir kulağından diğerine yavaşça götür.</li><li>Biraz aşağıdan geri dön. Videoyu kabloyla bilgisayarına aktar.</li></ol>
+</aside>
+<section id="ready" hidden>
+<div><canvas id="preview" width="800" height="800"></canvas><input id="turn" type="range" min="-180" max="180" value="0" aria-label="Başı döndür"></div>
+<div><p class="tag">02 &nbsp; / &nbsp; ÖNİZLEME</p><h1>Her açıdan bak.</h1><p id="info"></p>
+<label>Saç tonu<select id="hair"><option value="352822">Koyu kahve</option><option value="201f21">Siyah</option><option value="806047">Kumral</option><option value="c5a57a">Sarı</option><option value="96928e">Gri</option><option value="none">Saçsız</option></select></label>
+<p>Dosya tanınabilir yüzünü içerir. Özel tut. Korner'in destekleyen sürümünde Karakter → Yüz bölümünden içe aktar.</p>
+<button class="primary" id="save">Onayla ve .kface kaydet</button><button class="reset">Temizle ve başa dön</button></div>
+</section>
+</main>
+<footer><span>Deneysel 0.1 &nbsp; · &nbsp; Ham video gönderilmez.</span><button id="notices">Lisansları indir</button></footer>
+<script type="module">/*APP*/</script>
+</html>

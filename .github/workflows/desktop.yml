@@ -1,0 +1,85 @@
+name: Desktop parity
+on:
+  push:
+    branches: [codex/offline-studio]
+    paths: ['desktop/**', '.github/workflows/desktop.yml', 'src/format.js', 'src/template.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: python -m pip install --only-binary=:all: -r desktop/requirements.txt
+      - run: python desktop/prepare.py
+      - run: python desktop/fixture.py "${{ runner.temp }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: invented-clip
+          path: ${{ runner.temp }}/synthetic.mp4
+          retention-days: 1
+  reconstruct:
+    needs: clip
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+      - if: runner.os == 'macOS'
+        run: which ffmpeg || brew install ffmpeg
+      - run: python -m pip install --only-binary=:all: -r desktop/requirements.txt
+      - run: python desktop/prepare.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: invented-clip
+          path: ${{ runner.temp }}
+      - run: python desktop/studio.py "${{ runner.temp }}/synthetic.mp4" "${{ runner.temp }}/Korner.html" --self
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install chromium
+      - run: node desktop/export.mjs "${{ runner.temp }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: invented-${{ runner.os }}
+          path: ${{ runner.temp }}/synthetic.kface
+          retention-days: 1
+  compare:
+    needs: reconstruct
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: invented-*
+          path: ${{ runner.temp }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.5.5
+      - run: python desktop/parity.py "${{ runner.temp }}/invented-macOS/synthetic.kface" "${{ runner.temp }}/invented-Windows/synthetic.kface"

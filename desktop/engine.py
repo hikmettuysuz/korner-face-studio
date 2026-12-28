@@ -1,0 +1,84 @@
+"""One private video -> portable face-3d reconstruction -> standalone Korner editor."""
+import contextlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+import time
+
+from quality import engel, kas_alani, multiple_faces
+from panel import render
+
+
+def activate(folder):
+    scripts = folder / "scripts"
+    sys.path[:0] = [str(scripts / sub) for sub in ("lib", "steps", "")]
+    import cv2
+    import detect
+    import facehair
+    import ingest
+    import ba
+    import cameras
+
+    cv2.setNumThreads(1)
+    detect.swift_tool = lambda name: None
+    facehair.Crop = kas_alani(facehair.Crop)
+    # Keep angle coverage while bounding the expensive feature search.
+    original = ingest.shape_frames
+    ingest.shape_frames = lambda project, clip, limit: original(project, clip, min(96, limit))
+    from functools import partial
+    ba.features = partial(ba.features, count=5600)
+    cameras.TRUST = 42
+    cameras.bridges = list
+
+
+def validate(facts):
+    w, h, n, fps = (facts[k] for k in ("w", "h", "n", "fps"))
+    if not (min(w, h) >= 480 and max(w, h) <= 4096 and w*h <= 4096*2304
+            and 12 <= fps <= 61 and 12 <= n/fps <= 55 and n <= 3300):
+        raise ValueError("12–55 saniyelik, en fazla 4K ve 60 FPS bir video seç.")
+
+
+def process(root, video, mirror, beard, report=print):
+    import face3d
+    import media
+    from project import Project
+
+    start = time.monotonic()
+    def step(name, *args):
+        report(name)
+        t = time.monotonic()
+        result = face3d.run_step(Project(str(root)), name, list(args))
+        report(f"{name} {time.monotonic()-t:.1f} s")
+        if result and not (name == "check" and result == 3):
+            raise ValueError(f"{name} adımı tamamlanamadı.")
+        return result
+
+    if face3d.new(["Korner", "--project", str(root), "--consent", "self"]):
+        raise ValueError("Yeni bir çalışma klasörü gerekli.")
+    # Only a fixed local filename reaches FFmpeg.
+    src = root / ("input" + video.suffix.lower())
+    shutil.copyfile(video, src)
+    validate(media.probe(str(src)))
+    step("add", str(src))
+    src.unlink()
+    p = Project(str(root))
+    p.j["clips"]["c1"]["mirror"] = mirror
+    p.j["tune"] = {"skin": {"views": 24}}
+    p.save()
+    code = step("check")
+    p = Project(str(root))
+    reason = engel(json.loads((root / "work/check.json").read_text(encoding="utf-8")), code)
+    if reason:
+        raise ValueError(reason)
+    if multiple_faces(p):
+        raise ValueError("Birden fazla yüz bulundu. Videoyu yalnızken çek.")
+    for name in ("frames", "cameras", "head", "skin", "eyes", "hair"):
+        step(name)
+    Project(str(root)).set_look("korner", beard=beard)
+    step("moods")
+    step("pack", "--no-test")
+    result = render(Project(str(root)), root)
+    report(f"Toplam {time.monotonic()-start:.1f} s")
+    return result
